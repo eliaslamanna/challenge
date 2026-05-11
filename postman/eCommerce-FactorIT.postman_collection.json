@@ -1,0 +1,383 @@
+{
+	"info": {
+		"name": "eCommerce FactorIT — Examen Back",
+		"description": "REST: compras (`/purchases`) y carrito (`/carts`).\n\n**Variables:** `baseUrl` (ej. `http://localhost:8080`), `cartId`, `itemId`.\n\n**OpenAPI / Swagger (springdoc):**\n- Contrato JSON: `GET {{baseUrl}}/swagger-api-docs`\n- UI: abrir en el navegador `{{baseUrl}}/swagger-ui.html`\n\n**Compras:** `dni` obligatorio. Filtros `from` y `to` como instantes ISO-8601 (ej. `2026-01-01T00:00:00Z`). Orden: parámetro estándar Spring Data `sort=campo,dirección` con propiedades de entidad `finalizedAt` o `totalAmount` (ej. `sort=finalizedAt,desc`, `sort=totalAmount,asc`). Paginación: `page`, `size`.\n\n**Carrito:** crear → opcionalmente guardar `cartId` con el test del request → ítems → finalizar. Los requests marcados con 🧪 guardan variables en la colección al responder 2xx.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "cartId", "value": "" },
+		{ "key": "itemId", "value": "" },
+		{ "key": "dni", "value": "30123456" }
+	],
+	"item": [
+		{
+			"name": "Compras",
+			"item": [
+				{
+					"name": "GET listar por DNI (sin fechas, orden por defecto)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "from", "value": "2026-01-01T00:00:00Z", "disabled": true },
+								{ "key": "to", "value": "2026-12-31T23:59:59Z", "disabled": true },
+								{ "key": "sort", "value": "finalizedAt,desc", "disabled": true },
+								{ "key": "page", "value": "0", "disabled": true },
+								{ "key": "size", "value": "20", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET solo fecha desde (from)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&from=2026-05-01T00:00:00Z",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "from", "value": "2026-05-01T00:00:00Z" },
+								{ "key": "to", "value": "", "disabled": true }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET rango from / to",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&from=2026-05-01T00:00:00Z&to=2026-05-31T23:59:59.999999999Z",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "from", "value": "2026-05-01T00:00:00Z" },
+								{ "key": "to", "value": "2026-05-31T23:59:59.999999999Z" }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET orden por fecha (finalizedAt desc)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&sort=finalizedAt,desc",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "sort", "value": "finalizedAt,desc" }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET orden por fecha (finalizedAt asc)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&sort=finalizedAt,asc",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "sort", "value": "finalizedAt,asc" }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET orden por monto (totalAmount desc)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&sort=totalAmount,desc",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "sort", "value": "totalAmount,desc" }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET orden por monto (totalAmount asc)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&sort=totalAmount,asc",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "sort", "value": "totalAmount,asc" }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET paginado (page, size, sort)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases?dni={{dni}}&page=0&size=5&sort=finalizedAt,desc",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ],
+							"query": [
+								{ "key": "dni", "value": "{{dni}}" },
+								{ "key": "page", "value": "0" },
+								{ "key": "size", "value": "5" },
+								{ "key": "sort", "value": "finalizedAt,desc" }
+							]
+						}
+					}
+				},
+				{
+					"name": "GET error — sin dni (400)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/purchases",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "purchases" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Carrito",
+			"item": [
+				{
+					"name": "POST crear carrito común 🧪",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const j = pm.response.json();",
+									"    pm.collectionVariables.set('cartId', j.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"dni\": \"{{dni}}\",\n  \"isSpecial\": false\n}"
+						},
+						"url": "{{baseUrl}}/carts"
+					}
+				},
+				{
+					"name": "POST crear carrito especial 🧪",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const j = pm.response.json();",
+									"    pm.collectionVariables.set('cartId', j.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"dni\": \"{{dni}}\",\n  \"isSpecial\": true\n}"
+						},
+						"url": "{{baseUrl}}/carts"
+					}
+				},
+				{
+					"name": "GET estado carrito",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/carts/{{cartId}}"
+					}
+				},
+				{
+					"name": "POST agregar ítem (precio válido > 100) 🧪",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const j = pm.response.json();",
+									"    const items = j.items || [];",
+									"    if (items.length > 0 && items[0].id) {",
+									"        pm.collectionVariables.set('itemId', items[0].id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCode\": \"SKU-DEMO-001\",\n  \"quantity\": 2,\n  \"unitPrice\": 150.0\n}"
+						},
+						"url": "{{baseUrl}}/carts/{{cartId}}/items"
+					}
+				},
+				{
+					"name": "POST agregar mismo SKU (merge cantidad)",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCode\": \"SKU-DEMO-001\",\n  \"quantity\": 2,\n  \"unitPrice\": 150.0\n}"
+						},
+						"url": "{{baseUrl}}/carts/{{cartId}}/items"
+					}
+				},
+				{
+					"name": "POST agregar ítem — precio inválido (≤100) 400",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCode\": \"SKU-CHEAP\",\n  \"quantity\": 1,\n  \"unitPrice\": 99.99\n}"
+						},
+						"url": "{{baseUrl}}/carts/{{cartId}}/items"
+					}
+				},
+				{
+					"name": "POST agregar ítem — body inválido (sin productCode) 400",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantity\": 1,\n  \"unitPrice\": 150.0\n}"
+						},
+						"url": "{{baseUrl}}/carts/{{cartId}}/items"
+					}
+				},
+				{
+					"name": "POST promo 4x3 (qty 4 mismo producto)",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCode\": \"SKU-4X3\",\n  \"quantity\": 4,\n  \"unitPrice\": 200.0\n}"
+						},
+						"url": "{{baseUrl}}/carts/{{cartId}}/items"
+					}
+				},
+				{
+					"name": "POST volumen +4 unidades (otro SKU)",
+					"request": {
+						"method": "POST",
+						"header": [ { "key": "Content-Type", "value": "application/json" } ],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productCode\": \"SKU-VOL\",\n  \"quantity\": 4,\n  \"unitPrice\": 200.0\n}"
+						},
+						"url": "{{baseUrl}}/carts/{{cartId}}/items"
+					}
+				},
+				{
+					"name": "DELETE quitar ítem",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/carts/{{cartId}}/items/{{itemId}}"
+					}
+				},
+				{
+					"name": "POST finalizar compra (checkout)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/carts/{{cartId}}/finalize"
+					}
+				},
+				{
+					"name": "POST finalizar — carrito vacío (400)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/carts/{{cartId}}/finalize"
+					}
+				},
+				{
+					"name": "DELETE eliminar carrito abierto",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/carts/{{cartId}}"
+					}
+				},
+				{
+					"name": "GET carrito inexistente (404)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/carts/00000000-0000-0000-0000-000000000000"
+					}
+				}
+			]
+		},
+		{
+			"name": "OpenAPI / Swagger",
+			"item": [
+				{
+					"name": "GET OpenAPI JSON (contrato)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/swagger-api-docs"
+					}
+				},
+				{
+					"name": "GET Swagger UI (abrir en navegador)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/swagger-ui.html"
+					}
+				}
+			]
+		}
+	]
+}
